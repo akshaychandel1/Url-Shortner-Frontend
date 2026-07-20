@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
@@ -6,6 +7,11 @@ import Button from "../../components/ui/Button";
 import StatsCard from "../../components/url/StatsCard";
 import UrlCard from "../../components/url/UrlCard";
 
+import Navbar from "../../components/layout/Navbar";
+import Hero from "../../components/home/Hero";
+import Testimonial from "../../components/layout/Testimonial";
+import Contact from "../../pages/contact/Contact";
+import Footer from "../../components/layout/Footer";
 
 import {
   createShortUrl,
@@ -16,373 +22,495 @@ import {
 
 interface UrlData {
 
-  _id: string;
+  _id:string;
 
-  originalUrl: string;
+  originalUrl:string;
 
-  shortCode: string;
+  shortCode:string;
 
-  clicks: number;
+  clicks:number;
 
 }
 
 
 
 
-function Dashboard() {
+function Dashboard(){
 
 
-  const [originalUrl, setOriginalUrl] = useState("");
+const navigate = useNavigate();
 
-  const [urls, setUrls] = useState<UrlData[]>([]);
 
-  const [loading, setLoading] = useState(false);
+const token = localStorage.getItem("token");
 
-  const [error, setError] = useState("");
 
 
+const [originalUrl,setOriginalUrl] = useState("");
 
+const [urls,setUrls] = useState<UrlData[]>([]);
 
+const [loading,setLoading] = useState(false);
 
-  const fetchUrls = async () => {
+const [error,setError] = useState("");
 
 
-    try {
 
 
-      const data = await getMyUrls();
 
+const fetchUrls = async()=>{
 
-      setUrls(
-        data.data || []
-      );
 
+try{
 
-    } catch (error) {
 
-      console.log(error);
+const data = await getMyUrls();
 
-    }
 
+setUrls(
+data.data || []
+);
 
-  }
 
+}
+catch(error){
 
+console.log(error);
 
+}
 
 
-  useEffect(() => {
+};
 
 
-    fetchUrls();
 
 
-  }, []);
 
+useEffect(()=>{
 
 
+if(token){
 
+fetchUrls();
 
+}
 
 
-  const handleCreate = async (
-    e: React.FormEvent
-  ) => {
+},[token]);
 
 
-    e.preventDefault();
 
 
-    try {
 
 
-      setLoading(true);
 
-      setError("");
 
+const handleCreate = async(
+e:React.FormEvent
+)=>{
 
 
-      await createShortUrl({
+e.preventDefault();
 
-        originalUrl
 
-      });
 
+// LOGIN CHECK
 
+if(!token){
 
-      setOriginalUrl("");
+navigate("/login");
 
+return;
 
+}
 
-      fetchUrls();
 
 
 
-    } catch (error: any) {
 
+try{
 
-      setError(
-        error?.response?.data?.message ||
-        "Something went wrong"
-      );
 
+setLoading(true);
 
+setError("");
 
-    }
-    finally {
 
 
-      setLoading(false);
+await createShortUrl({
 
+originalUrl
 
-    }
+});
 
 
 
-  };
+setOriginalUrl("");
 
 
 
+fetchUrls();
 
 
 
-  return (
+}
+catch(error:any){
 
 
-    <main
+setError(
 
-      className="
-min-h-screen
-bg-white
-px-4
-py-10
+error?.response?.data?.message ||
+
+"Something went wrong"
+
+);
+
+
+}
+finally{
+
+
+setLoading(false);
+
+
+}
+
+
+
+};
+
+
+
+
+
+
+
+return (
+
+<>
+
+
+<Navbar />
+
+<Hero />
+
+
+
+<main
+
+id="dashboard"
+
+className="
+bg-gradient-to-b
+from-white
+via-slate-50
+to-white
+px-5
+py-16
 "
 
-    >
+>
 
 
-      <div
+<div
 
-        className="
-max-w-5xl
+className="
+max-w-6xl
 mx-auto
 "
 
-      >
+
+
+>
 
 
 
-        <h1
+{/* HEADER */}
 
-          className="
-text-3xl
-font-semibold
-text-[#171717]
-tracking-tight
+
+<div
+
+className="
+mb-10
 "
 
-        >
-
-          Shortify Dashboard
-
-        </h1>
+>
 
 
+<span
+
+className="
+inline-flex
+rounded-full
+bg-blue-50
+px-4
+py-1
+text-xs
+font-semibold
+uppercase
+tracking-wider
+text-blue-600
+"
+
+>
+
+Dashboard
+
+</span>
 
 
-        <p
 
-          className="
+<h1
+
+className="
+mt-4
+text-4xl
+font-bold
+tracking-tight
+text-slate-950
+md:text-5xl
+"
+
+>
+
+Shortify Dashboard
+
+</h1>
+
+
+
+
+<p
+
+className="
+mt-3
+text-gray-500
+"
+
+>
+
+Manage your short links, track clicks and create powerful URLs.
+
+</p>
+
+
+</div>
+
+
+
+
+
+
+
+{/* STATS */}
+
+
+<div
+
+className="
+grid
+grid-cols-1
+gap-5
+sm:grid-cols-3
+"
+
+>
+
+
+<StatsCard
+
+title="Total Links"
+
+value={urls.length}
+
+/>
+
+
+
+<StatsCard
+
+title="Total Clicks"
+
+value={
+urls.reduce(
+(total,item)=> total + item.clicks,
+0
+)
+}
+
+/>
+
+
+
+<StatsCard
+
+title="Status"
+
+value="Active"
+
+/>
+
+
+
+</div>
+
+
+
+
+
+
+
+
+
+{/* CREATE */}
+
+
+<section
+
+className="
+mt-10
+rounded-3xl
+border
+border-slate-200
+bg-white
+p-8
+shadow-sm
+transition
+hover:shadow-md
+"
+
+>
+
+
+<h2
+
+className="
+text-2xl
+font-semibold
+text-slate-900
+"
+
+>
+
+Create Short URL
+
+</h2>
+
+
+
+<p
+
+className="
 mt-2
 text-sm
 text-gray-500
 "
 
-        >
+>
 
-          Manage your short links
+Paste your long URL and generate instantly.
 
-        </p>
-
-
+</p>
 
 
 
 
 
 
-        {/* Stats */}
+<form
 
+onSubmit={handleCreate}
 
-        <div
-
-          className="
-mt-8
+className="
+mt-6
 grid
 grid-cols-1
-sm:grid-cols-3
 gap-4
+md:grid-cols-[1fr_180px]
 "
 
-        >
+>
 
 
-          <StatsCard
+<Input
 
-            title="Total Links"
+type="url"
 
-            value={urls.length}
+placeholder="Paste your long URL"
 
-          />
+value={originalUrl}
 
+onChange={
+(e)=>setOriginalUrl(e.target.value)
+}
 
-          <StatsCard
+/>
 
-            title="Total Clicks"
 
-            value={
-              urls.reduce(
-                (total, item) => total + item.clicks,
-                0
-              )
-            }
 
-          />
+<Button
 
+type="submit"
 
+>
 
-          <StatsCard
 
-            title="Status"
+{
 
-            value="Active"
+loading
 
-          />
+?
 
+"Generating..."
 
+:
 
-        </div>
+"Generate"
 
+}
 
 
 
+</Button>
 
 
 
+</form>
 
 
 
-        {/* Create Section */}
 
 
 
-        <section
 
-          className="
-mt-8
-border
-border-[#e6e6e6]
-rounded-[12px]
-p-6
-"
+{
 
-        >
+error &&
 
 
+<p
 
-          <h2
-
-            className="
-text-lg
-font-medium
-text-[#171717]
-"
-
-          >
-
-            Create Short URL
-
-          </h2>
-
-
-
-
-          <form
-
-            onSubmit={handleCreate}
-
-            className="
-mt-5
-flex
-flex-col
-md:flex-row
-gap-4
-"
-
-          >
-
-
-            <Input
-
-              type="url"
-
-              placeholder="Paste your long URL"
-
-              value={originalUrl}
-
-              onChange={
-                (e) => setOriginalUrl(e.target.value)
-              }
-
-            />
-
-
-
-            <Button type="submit">
-
-              {
-                loading
-                  ?
-                  "Generating..."
-                  :
-                  "Generate"
-              }
-
-
-            </Button>
-
-
-
-          </form>
-
-
-
-
-          {
-            error &&
-
-            <p
-
-              className="
-mt-3
+className="
+mt-4
+rounded-xl
+bg-red-50
+px-4
+py-3
 text-sm
-text-red-500
+text-red-600
 "
 
-            >
+>
 
-              {error}
+{error}
 
-            </p>
-
-          }
+</p>
 
 
-
-        </section>
+}
 
 
 
+</section>
 
 
 
@@ -390,124 +518,174 @@ text-red-500
 
 
 
-        {/* URLs */}
 
 
+{/* URL LIST */}
 
-        <section
 
-          className="
-mt-10
+<section
+
+className="
+mt-12
 "
 
-        >
+>
 
 
+<div
 
-          <h2
-
-            className="
-text-lg
-font-medium
-text-[#171717]
+className="
+flex
+items-center
+justify-between
 "
 
-          >
-
-            My URLs
-
-          </h2>
+>
 
 
+<h2
 
-
-
-          <div
-
-            className="
-mt-5
-space-y-4
+className="
+text-2xl
+font-semibold
+text-slate-900
 "
 
-          >
+>
+
+My URLs
+
+</h2>
 
 
 
-            {
+<span
 
-              urls.length === 0 ?
+className="
+rounded-full
+bg-slate-100
+px-3
+py-1
+text-xs
+text-gray-500
+"
+
+>
+
+{urls.length} Links
+
+</span>
 
 
-                (
+</div>
 
-                  <div
 
-                    className="
+
+
+
+
+<div
+
+className="
+mt-6
+space-y-5
+"
+
+>
+
+
+{
+
+
+urls.length === 0 ?
+
+
+(
+
+<div
+
+className="
+rounded-2xl
 border
-border-[#e6e6e6]
-rounded-[12px]
-p-6
+border-dashed
+border-slate-300
+bg-white
+p-10
+text-center
 text-sm
 text-gray-500
 "
 
-                  >
+>
 
-                    No URLs created yet
+No URLs created yet
 
-                  </div>
-
-                )
+</div>
 
 
-
-                :
-
-                urls.map((url) => (
+)
 
 
-                  <UrlCard
-
-                    key={url._id}
-
-                    id={url._id}
-
-                    originalUrl={url.originalUrl}
-
-                    shortCode={url.shortCode}
-
-                    clicks={url.clicks}
-
-                  />
+:
 
 
-                ))
+urls.map((url)=>(
 
 
-            }
+<UrlCard
+
+key={url._id}
+
+id={url._id}
+
+originalUrl={url.originalUrl}
+
+shortCode={url.shortCode}
+
+clicks={url.clicks}
+
+/>
 
 
+))
 
 
-
-          </div>
+}
 
 
 
-        </section>
+</div>
 
+
+
+</section>
 
 
 
 
 
-      </div>
 
 
-    </main>
+</div>
 
 
-  )
+
+</main>
+
+
+
+
+
+<Testimonial />
+
+<Contact />
+
+<Footer />
+
+
+</>
+
+)
 
 
 }
