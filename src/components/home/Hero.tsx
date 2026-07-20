@@ -1,4 +1,3 @@
-import React from "react";
 import { motion } from "framer-motion";
 import HeroDashboard from "./HeroDashboard";
 import { ArrowUpRight } from "lucide-react";
